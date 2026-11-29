@@ -1545,7 +1545,7 @@ function returnBalls(a,reach){let n=0;for(const p of G.proj){if(p.kind!=='card')
     ftext(p.x,p.y-58,'¡DEVUELTA!','#4fe3df',12);burst(p.x,p.y-30,12,'#4fe3df',200);ring(p.x,p.y-30,40);photoCharge(6)}}return n}
 function doMelee(a){
   const i=a.combo,reach=i===2?66:58,dmg=([10,10,17][i])*(a.lead||a.human?1:.8),kd=i===2;let n=0;
-  HIT_FROM=a;for(const e of G.en){if(!canHit(e))continue;const dx=(e.x-a.x)*a.face;if(dx>-8&&dx<=reach+(e.type==='rower'?20:0)&&Math.abs(e.y-a.y)<=(e.type==='rower'?ROW_SIDE:17)){hurtE(e,dmg,a.face,kd,kd?230:100);n++}}HIT_FROM=null;
+  HIT_FROM=a;for(const e of G.en){if(!canHit(e))continue;const dx=(e.x-a.x)*a.face;if(dx>-8&&dx<=reach+(e.type==='rower'?20:e.type==='mirror'?16:0)&&Math.abs(e.y-a.y)<=(e.type==='rower'?ROW_SIDE:e.type==='mirror'?MIR_YTOL:17)){hurtE(e,dmg,a.face,kd,kd?230:100);n++}}HIT_FROM=null;
   n+=returnBalls(a,reach);
   n+=crateMelee(a,reach,kd?2:1);
   if(n){G.hitstop=kd?.09:.05;G.shake=Math.max(G.shake,kd?.2:.1);SFX.hit();photoCharge(6*Math.min(n,3))}else SFX.swing();
@@ -1598,7 +1598,7 @@ function startKick(a){tutEv(a,'kick');a.st='pkick';a.t=0;a.hit=false;SFX.swing()
 let AIRHIT=false; // las patadas en el aire sí alcanzan a un juez que salta
 function doKick(a,air){AIRHIT=!!air;try{return doKick_(a,air)}finally{AIRHIT=false}}
 function doKick_(a,air){const reach=air?58:64,dmg=(air?16:14)*(a.lead||a.human?1:.8);let n=0;
-  HIT_FROM=a;for(const e of G.en){if(!canHit(e))continue;const dx=(e.x-a.x)*a.face;if(dx>-8&&dx<=reach+(e.type==='rower'?20:0)&&Math.abs(e.y-a.y)<=(e.type==='rower'?ROW_SIDE:18)){hurtE(e,dmg,a.face,true,air?240:260);n++}}HIT_FROM=null;
+  HIT_FROM=a;for(const e of G.en){if(!canHit(e))continue;const dx=(e.x-a.x)*a.face;if(dx>-8&&dx<=reach+(e.type==='rower'?20:e.type==='mirror'?16:0)&&Math.abs(e.y-a.y)<=(e.type==='rower'?ROW_SIDE:e.type==='mirror'?MIR_YTOL:18)){hurtE(e,dmg,a.face,true,air?240:260);n++}}HIT_FROM=null;
   n+=crateMelee(a,reach,2);n+=returnBalls(a,reach);
   if(n){G.hitstop=.08;G.shake=Math.max(G.shake,.18);smpPlay('kick_hit',.95,rr(.94,1.06))||SFX.hit();photoCharge(7*Math.min(n,3));burst(a.x+a.face*reach*.8,a.y-34-(a.z||0),8,'#fff6c0',160)}else SFX.swing()}
 function startHop(a){tutEv(a,'hop');a.st='hop';a.t=0;a.z=0;a.vz=0;a.hph=0;a.jk=false;a.jkHit=false;a.jkT=0}
@@ -2252,7 +2252,7 @@ JT.mirror={hp:10,spd:0,dmg:0,reach:0,wpn:'none',s:1,val:500,armor:true,mute:true
 ELITE_T.add('e1');ELITE_T.add('mirror');
 const E1_IMGS=E1A.pages.map(p=>lazyImg('l2',p));
 function e1Img(f){const i=E1_IMGS[f[6]||0];return i.complete&&i.naturalWidth?i:null}
-const GZ_T=2.2,GZ_ON=6/16*GZ_T,GZ_OFF=12/16*GZ_T,GZ_DMG=15,GZ_LANE=12,DUS_T=1.5,DU_V=118,DU_DMG=11,REST_T=3.4,TANG_T=2.8,EGO_T=2.8,MIR_HITS=10;
+const GZ_T=2.2,GZ_ON=6/16*GZ_T,GZ_OFF=12/16*GZ_T,GZ_DMG=15,GZ_LANE=12,DUS_T=1.5,DU_V=118,DU_DMG=11,REST_T=3.4,TANG_T=2.8,EGO_T=2.8,MIR_HITS=10,MIR_YTOL=36;
 const E1_AI=new Set(['walk','gz','dus','du','rest','tang','egoGo','ego','emerge','flex']);
 const E1_ARMOR=new Set(['gz','rest','tang','ego','egoGo','flex','dus']); // reciben daño sin interrumpirse (la mirada, solo hasta que dispara)
 const e1Phase=e=>e.clone?3:e.hp>e.maxHp*2/3?1:e.hp>e.maxHp/3?2:3;
